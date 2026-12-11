@@ -51,6 +51,23 @@ interface ViewTransform {
 // large enough that discrete wheel notches blend into continuous motion.
 const ZOOM_TAU = 0.08;
 
+function Loading() {
+  return (
+    <div className="loading" role="status">
+      <span className="dots" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </span>
+      불러오는 중
+    </div>
+  );
+}
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 export function MindMap() {
   const { data, isLoading, error } = useTree();
   // The set of node ids whose direct children are visible. Unexpanded nodes
@@ -310,7 +327,7 @@ export function MindMap() {
     // effect, and a cleanup-based cancel would kill the pan before it starts.
     const from = { x: tx, y: ty };
     const start = performance.now();
-    const duration = 450;
+    const duration = prefersReducedMotion() ? 1 : 450;
     cancelAnimationFrame(revealRaf.current);
     const step = (now: number) => {
       const t = Math.min((now - start) / duration, 1);
@@ -363,13 +380,13 @@ export function MindMap() {
   }, [laidOut]);
 
   if (isLoading) {
-    return <div className="loading">불러오는 중…</div>;
+    return <Loading />;
   }
   if (error || !data) {
     return <div className="loading">데이터를 불러올 수 없습니다.</div>;
   }
   if (!treeReady || !laidOut) {
-    return <div className="loading">불러오는 중…</div>;
+    return <Loading />;
   }
 
   return (
@@ -403,16 +420,16 @@ export function MindMap() {
                 return (
                   <motion.path
                     key={`link-${link.target.data.id}`}
+                    className="mm-link"
                     fill="none"
-                    stroke="#2c2c2c"
-                    strokeWidth={0.95}
+                    strokeWidth={1}
                     strokeLinecap="round"
                     initial={{ d, opacity: 0 }}
-                    animate={{ d, opacity: 0.55 }}
+                    animate={{ d, opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{
-                      d: { type: "spring", stiffness: 160, damping: 22 },
-                      opacity: { duration: 0.4, ease: "easeOut", delay },
+                      d: { type: "spring", stiffness: 220, damping: 28 },
+                      opacity: { duration: 0.35, ease: [0.22, 1, 0.36, 1], delay },
                     }}
                   />
                 );

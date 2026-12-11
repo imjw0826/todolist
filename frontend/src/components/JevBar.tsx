@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useCreateNode, useTree } from "../hooks";
 import { chooseParent, JevError, listParents } from "../lib/jev";
 import { useAdmin, useJevKey, useNodeReveal } from "../store";
+import { KeyIcon } from "./icons";
 
 type Status =
   | { kind: "idle" }
@@ -96,7 +97,7 @@ export function JevBar() {
             placeholder={
               isAdmin
                 ? "추가할 항목을 입력하면 Jev가 알맞은 자리에 넣어요"
-                : "🔒 관리자 모드에서 추가할 수 있어요"
+                : "관리자 모드에서 추가할 수 있어요"
             }
             aria-label="추가할 항목"
           />
@@ -104,7 +105,7 @@ export function JevBar() {
             <>
               <button
                 type="button"
-                className="jev-icon"
+                className="btn btn-ghost btn-icon btn-sm"
                 title="Jev API 키"
                 aria-label="Jev API 키 설정"
                 onClick={() => {
@@ -112,9 +113,13 @@ export function JevBar() {
                   setKeyOpen(true);
                 }}
               >
-                ⚙
+                <KeyIcon />
               </button>
-              <button type="submit" className="jev-send" disabled={!canSubmit}>
+              <button
+                type="submit"
+                className="btn btn-primary btn-sm"
+                disabled={!canSubmit}
+              >
                 {busy ? "찾는 중…" : "추가"}
               </button>
             </>
@@ -124,7 +129,9 @@ export function JevBar() {
         {status.kind === "done" && (
           <p className="jev-status">
             <strong>{status.title}</strong> → {status.path} 밑에 추가했어요
-            {status.confidence < 1 && ` · ${Math.round(status.confidence * 100)}%`}
+            {status.confidence < 1 && (
+              <span className="tabular">· {Math.round(status.confidence * 100)}%</span>
+            )}
           </p>
         )}
         {status.kind === "failed" && (
@@ -142,7 +149,11 @@ export function JevBar() {
                   </option>
                 ))}
               </select>
-              <button type="button" onClick={addManually}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={addManually}
+              >
                 추가
               </button>
             </span>
@@ -162,11 +173,14 @@ export function JevBar() {
                 setKeyOpen(false);
               }}
             >
-              <h2>Jev API 키</h2>
-              <p className="modal-sub">
-                TypeSafe AI에서 발급한 키. 이 기기의 브라우저에만 저장돼요.
-              </p>
+              <div className="modal-head">
+                <h2>Jev API 키</h2>
+                <p className="modal-sub">
+                  TypeSafe AI에서 발급한 키. 이 기기의 브라우저에만 저장돼요.
+                </p>
+              </div>
               <input
+                className="input"
                 type="text"
                 autoFocus
                 value={keyDraft}
@@ -175,10 +189,14 @@ export function JevBar() {
                 spellCheck={false}
               />
               <div className="row">
-                <button type="button" onClick={() => setKeyOpen(false)}>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setKeyOpen(false)}
+                >
                   취소
                 </button>
-                <button type="submit" className="primary">
+                <button type="submit" className="btn btn-primary">
                   저장
                 </button>
               </div>

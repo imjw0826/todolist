@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { verifyAdmin } from "../api";
 import { useAdmin } from "../store";
+import { LockIcon, LockOpenIcon } from "./icons";
 
 export function AdminLock() {
   const { isAdmin, setAdmin, logout } = useAdmin();
@@ -32,13 +33,17 @@ export function AdminLock() {
   return (
     <>
       <div className={`admin-lock${isAdmin ? " is-admin" : ""}`}>
-        <span>{isAdmin ? "관리자 모드" : "보기 모드"}</span>
+        <span className="badge">
+          <span className="badge-dot" />
+          {isAdmin ? "관리자 모드" : "보기 모드"}
+        </span>
         <button
+          className={`btn btn-icon ${isAdmin ? "btn-primary" : "btn-ghost"}`}
           onClick={() => (isAdmin ? logout() : setOpen(true))}
           title={isAdmin ? "로그아웃" : "관리자 로그인"}
           aria-label={isAdmin ? "로그아웃" : "관리자 로그인"}
         >
-          {isAdmin ? "🔓" : "🔒"}
+          {isAdmin ? <LockOpenIcon /> : <LockIcon />}
         </button>
       </div>
 
@@ -51,6 +56,7 @@ export function AdminLock() {
           >
             <h2>관리자 비밀번호</h2>
             <input
+              className="input"
               type="password"
               autoFocus
               value={pw}
@@ -62,6 +68,7 @@ export function AdminLock() {
             <div className="row">
               <button
                 type="button"
+                className="btn btn-ghost"
                 onClick={() => {
                   setOpen(false);
                   setPw("");
@@ -70,7 +77,7 @@ export function AdminLock() {
               >
                 취소
               </button>
-              <button type="submit" className="primary" disabled={loading}>
+              <button type="submit" className="btn btn-primary" disabled={loading}>
                 {loading ? "확인 중..." : "확인"}
               </button>
             </div>

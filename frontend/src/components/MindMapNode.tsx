@@ -6,6 +6,7 @@ import type { TreeNode } from "../types";
 import { useAdmin } from "../store";
 import { useCreateNode, useDeleteNode, useUpdateNode } from "../hooks";
 import { nodeMetrics } from "../lib/layout";
+import { PencilIcon, PlusIcon, TrashIcon } from "./icons";
 
 interface Props {
   node: HierarchyPointNode<TreeNode>;
@@ -109,19 +110,20 @@ export function MindMapNode({
   return (
     <>
       <motion.g
+        className={`mm-node${hover ? " is-hover" : ""}`}
         initial={{ x: initialX, y: initialY, opacity: 0, scale: 0.6 }}
         animate={{ x, y, opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.5 }}
         transition={{
-          x: { type: "spring", stiffness: 180, damping: 22, delay: enterDelay },
-          y: { type: "spring", stiffness: 180, damping: 22, delay: enterDelay },
+          x: { type: "spring", stiffness: 220, damping: 28, delay: enterDelay },
+          y: { type: "spring", stiffness: 220, damping: 28, delay: enterDelay },
           scale: {
             type: "spring",
-            stiffness: 220,
-            damping: 24,
+            stiffness: 500,
+            damping: 32,
             delay: enterDelay,
           },
-          opacity: { duration: 0.3, delay: enterDelay },
+          opacity: { duration: 0.35, ease: [0.22, 1, 0.36, 1], delay: enterDelay },
         }}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
@@ -133,14 +135,9 @@ export function MindMapNode({
           height={boxH}
           rx={boxH / 2}
           ry={boxH / 2}
-          fill="white"
-          stroke="#1f1f1f"
-          strokeWidth={isRoot ? 1.8 : isTrunk ? 1.4 : 1.1}
-          style={{
-            cursor: hasChildrenInData ? "pointer" : "default",
-            filter: hover ? "drop-shadow(0 1px 3px rgba(0,0,0,0.08))" : "none",
-            transition: "filter 160ms ease",
-          }}
+          className={`mm-node-box${isRoot ? " is-root" : isTrunk ? " is-trunk" : ""}`}
+          strokeWidth={isRoot ? 1 : isTrunk ? 1.2 : 1}
+          style={{ cursor: hasChildrenInData ? "pointer" : "default" }}
           onClick={() => hasChildrenInData && onToggle(node.data.id)}
           onPointerUp={(e) => {
             if (e.pointerType === "touch" && isAdmin) onTouchSelect(node.data.id);
@@ -153,7 +150,7 @@ export function MindMapNode({
             cx={boxW / 2 - padX * 0.55}
             cy={0}
             r={2.2}
-            fill="#1f1f1f"
+            className={`mm-node-dot${isRoot ? " is-root" : ""}`}
             pointerEvents="none"
           />
         )}
@@ -169,7 +166,7 @@ export function MindMapNode({
             style={{ overflow: "visible" }}
           >
             <input
-              className="node-edit-input"
+              className={`node-edit-input${isRoot ? " is-root" : ""}`}
               size={1}
               style={{
                 boxSizing: "border-box",
@@ -185,7 +182,6 @@ export function MindMapNode({
                 padding: 0,
                 outline: "none",
                 letterSpacing: "-0.01em",
-                color: "#1f1f1f",
                 display: "block",
               }}
               autoFocus
@@ -205,7 +201,7 @@ export function MindMapNode({
           <text
             x={0}
             y={fontSize * 0.36}
-            fill="#1f1f1f"
+            className={`mm-node-label${isRoot ? " is-root" : ""}`}
             fontSize={fontSize}
             fontWeight={labelFontWeight}
             textAnchor="middle"
@@ -249,7 +245,7 @@ export function MindMapNode({
                 onClick={handleAdd}
                 aria-label="자식 추가"
               >
-                ＋
+                <PlusIcon />
               </button>
               <button
                 title="이름 수정"
@@ -260,7 +256,7 @@ export function MindMapNode({
                 }}
                 aria-label="이름 수정"
               >
-                ✎
+                <PencilIcon />
               </button>
               {!isRoot && (
                 <button
@@ -269,7 +265,7 @@ export function MindMapNode({
                   onClick={handleDelete}
                   aria-label="삭제"
                 >
-                  ×
+                  <TrashIcon />
                 </button>
               )}
             </div>
@@ -285,9 +281,12 @@ export function MindMapNode({
             onClick={(e) => e.stopPropagation()}
             onSubmit={(e) => { e.preventDefault(); submitAdd(); }}
           >
-            <h2>새 노드 추가</h2>
-            <p className="modal-sub">"{node.data.title}" 하위</p>
+            <div className="modal-head">
+              <h2>새 노드 추가</h2>
+              <p className="modal-sub">"{node.data.title}" 하위</p>
+            </div>
             <input
+              className="input"
               type="text"
               autoFocus
               value={addTitle}
@@ -301,13 +300,14 @@ export function MindMapNode({
             <div className="row">
               <button
                 type="button"
+                className="btn btn-ghost"
                 onClick={() => { setAddOpen(false); setAddTitle(""); }}
               >
                 취소
               </button>
               <button
                 type="submit"
-                className="primary"
+                className="btn btn-primary"
                 disabled={!addTitle.trim() || create.isPending}
               >
                 {create.isPending ? "추가 중…" : "추가"}
