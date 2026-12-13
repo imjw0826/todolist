@@ -1,0 +1,15 @@
+{
+  "rules": {
+    ".read": true,
+    ".write": "auth != null && auth.uid === 'REPLACE_WITH_OWNER_UID'",
+    "next_id": {
+      ".validate": "newData.isNumber()"
+    },
+    "tree": {
+      ".validate": "newData.hasChildren(['id', 'title'])"
+    },
+    "$other": {
+      ".validate": false
+    }
+  }
+}

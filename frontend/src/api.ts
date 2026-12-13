@@ -54,11 +54,6 @@ export async function fetchTree(): Promise<TreeNode> {
   return normalize(snapshot.val());
 }
 
-/** 비밀번호는 환경 변수와 단순 비교 (보안 목적이 아닌 실수 방지용) */
-export async function verifyAdmin(password: string): Promise<boolean> {
-  return password === import.meta.env.VITE_ADMIN_PASSWORD;
-}
-
 export async function createNode(input: {
   parent_id: number;
   title: string;
