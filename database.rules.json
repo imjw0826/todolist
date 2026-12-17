@@ -1,7 +1,7 @@
 {
   "rules": {
     ".read": true,
-    ".write": "auth != null && auth.uid === 'REPLACE_WITH_OWNER_UID'",
+    ".write": "auth != null && auth.uid === 'qHxBc33sFTOHfdzCTE98pBGvnb73'",
     "next_id": {
       ".validate": "newData.isNumber()"
     },
