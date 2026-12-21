@@ -1,0 +1,14 @@
+{
+  "name": "todolist-runner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.7.0"
+  }
+}

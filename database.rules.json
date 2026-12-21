@@ -1,15 +1,22 @@
 {
   "rules": {
-    ".read": true,
-    ".write": "auth != null && auth.uid === 'qHxBc33sFTOHfdzCTE98pBGvnb73'",
-    "next_id": {
-      ".validate": "newData.isNumber()"
+    "tasks": {
+      ".read": "auth != null && auth.uid === 'qHxBc33sFTOHfdzCTE98pBGvnb73'",
+      ".write": "auth != null && auth.uid === 'qHxBc33sFTOHfdzCTE98pBGvnb73'",
+      "$id": {
+        ".validate": "newData.hasChildren(['text', 'status']) || !newData.exists()",
+        "text": { ".validate": "newData.isString() && newData.val().length <= 500" },
+        "status": {
+          ".validate": "newData.val().matches(/^(idea|planning|planned|approved|running|review|merging|done|rejecting|cancelled|failed)$/)"
+        }
+      }
     },
-    "tree": {
-      ".validate": "newData.hasChildren(['id', 'title'])"
+    "runner": {
+      ".read": "auth != null && auth.uid === 'qHxBc33sFTOHfdzCTE98pBGvnb73'"
     },
     "$other": {
-      ".validate": false
+      ".read": false,
+      ".write": false
     }
   }
 }

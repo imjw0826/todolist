@@ -7,14 +7,17 @@ import {
   type User,
 } from "firebase/auth";
 import { auth } from "./lib/firebase";
+import { subscribeRunner, subscribeTasks } from "./api";
+import type { RunnerInfo, Task } from "./types";
 
-// Editing is gated by Firebase Auth. The real check happens in the Realtime
-// Database rules (database.rules.json), which only accept writes from the
-// owner's uid. VITE_ADMIN_UID (a public, non-secret id) only decides whether
-// the edit buttons are shown.
+// Reading and writing are gated by Firebase Auth. The real check happens in
+// the Realtime Database rules (database.rules.json), which only accept the
+// owner's uid. VITE_ADMIN_UID (a public, non-secret id) only decides what the
+// page shows.
 const ADMIN_UID = import.meta.env.VITE_ADMIN_UID as string | undefined;
 
 interface AdminState {
+  ready: boolean;
   isAdmin: boolean;
   user: User | null;
   signIn: () => Promise<void>;
@@ -27,6 +30,7 @@ function isAdminUser(user: User | null): boolean {
 }
 
 export const useAdmin = create<AdminState>(() => ({
+  ready: false,
   isAdmin: false,
   user: null,
   signIn: async () => {
@@ -37,50 +41,66 @@ export const useAdmin = create<AdminState>(() => ({
   },
 }));
 
-onAuthStateChanged(auth, (user) => {
-  useAdmin.setState({ user, isAdmin: isAdminUser(user) });
-});
+// ---------- Live data, subscribed while the owner is signed in ----------
 
-// Lets code outside the map (the Jev input bar) ask it to open the branch a
-// node was added to and pan to the new node.
-interface RevealState {
-  request: { nodeId: number; parentId: number } | null;
-  reveal: (nodeId: number, parentId: number) => void;
-  clear: () => void;
+interface DataState {
+  tasks: Task[];
+  loaded: boolean;
+  error: string | null;
+  runner: RunnerInfo | null;
 }
 
-export const useNodeReveal = create<RevealState>((set) => ({
-  request: null,
-  reveal: (nodeId, parentId) => set({ request: { nodeId, parentId } }),
-  clear: () => set({ request: null }),
+export const useData = create<DataState>(() => ({
+  tasks: [],
+  loaded: false,
+  error: null,
+  runner: null,
 }));
 
-// TypeSafe API key for Jev. Kept in this device's localStorage only so it
-// never ends up in the public bundle.
-const JEV_KEY_STORAGE = "mindmap.jev.apiKey";
+let unsubscribe: (() => void) | null = null;
 
-function readJevKey(): string {
-  try {
-    return localStorage.getItem(JEV_KEY_STORAGE) ?? "";
-  } catch {
-    return "";
-  }
+onAuthStateChanged(auth, (user) => {
+  const isAdmin = isAdminUser(user);
+  useAdmin.setState({ ready: true, user, isAdmin });
+
+  unsubscribe?.();
+  unsubscribe = null;
+  useData.setState({ tasks: [], loaded: false, error: null, runner: null });
+  if (!isAdmin) return;
+
+  const offTasks = subscribeTasks(
+    (tasks) => useData.setState({ tasks, loaded: true, error: null }),
+    (err) => useData.setState({ loaded: true, error: err.message })
+  );
+  const offRunner = subscribeRunner((runner) => useData.setState({ runner }));
+  unsubscribe = () => {
+    offTasks();
+    offRunner();
+  };
+});
+
+// ---------- UI state ----------
+
+export type Filter = "all" | "waiting" | "active" | "review" | "done" | "closed";
+
+interface UiState {
+  query: string;
+  filter: Filter;
+  openId: string | null;
+  setQuery: (q: string) => void;
+  setFilter: (f: Filter) => void;
+  toggle: (id: string) => void;
+  open: (id: string) => void;
+  close: () => void;
 }
 
-interface JevKeyState {
-  apiKey: string;
-  setApiKey: (key: string) => void;
-}
-
-export const useJevKey = create<JevKeyState>((set) => ({
-  apiKey: readJevKey(),
-  setApiKey: (apiKey) => {
-    try {
-      if (apiKey) localStorage.setItem(JEV_KEY_STORAGE, apiKey);
-      else localStorage.removeItem(JEV_KEY_STORAGE);
-    } catch {
-      // Storage blocked: keep the key for this session only.
-    }
-    set({ apiKey });
-  },
+export const useUi = create<UiState>((set) => ({
+  query: "",
+  filter: "all",
+  openId: null,
+  setQuery: (query) => set({ query }),
+  setFilter: (filter) => set({ filter }),
+  toggle: (id) => set((s) => ({ openId: s.openId === id ? null : id })),
+  open: (id) => set({ openId: id }),
+  close: () => set({ openId: null }),
 }));
